@@ -43,7 +43,7 @@ export default function App(){
     } catch {}
   };
 
-  const stop = ()=>{ recorder.stop(); media.cleanup(); stopStream((screenVideo?.srcObject as MediaStream)|null); stopStream((webcamVideo?.srcObject as MediaStream)|null); };
+  const stop = ()=>{ recorder.stop(); media.cleanup(); stopStream(screenVideo?.srcObject as MediaStream | null); stopStream(webcamVideo?.srcObject as MediaStream | null); };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>)=>{
     const rect=e.currentTarget.getBoundingClientRect();
@@ -56,14 +56,17 @@ export default function App(){
     <div className="layout">
       <SettingsPanel settings={settings} onChange={(next)=>{setSettings(next);setWebcamRect(v=>({...v,size:next.webcamSize}));}} />
       <main className="main">
-        <div className="status">Status: {recorder.status} • {recorder.duration}s</div>
+        <div className="status-bar">
+          <div className={`status-dot ${recorder.status === 'recording' ? 'recording' : ''}`}></div>
+          {recorder.status === 'idle' ? 'Ready to record' : `${recorder.status.charAt(0).toUpperCase() + recorder.status.slice(1)} • ${recorder.duration}s`}
+        </div>
         <div className="canvas-wrap" onPointerDown={()=>setDragging(true)} onPointerUp={()=>setDragging(false)}>
           <PreviewCanvas screenVideo={screenVideo} webcamVideo={webcamVideo} settings={settings} webcamRect={webcamRect} mouse={mouse} clicks={clicks} canvasRef={canvasRef} />
           <canvas className="capture-layer" onPointerMove={onPointerMove} onPointerLeave={()=>setMouse((m)=>({...m,active:false}))} onClick={()=>setClicks(c=>[...c,{x:mouse.x,y:mouse.y,startedAt:performance.now()}].slice(-20))} width={1280} height={720} />
         </div>
         <RecorderControls status={recorder.status} onStart={start} onPause={recorder.pause} onResume={recorder.resume} onStop={stop} />
         {(media.error || recorder.error || recorder.systemAudioWarning) && <p className="error">{media.error || recorder.error || recorder.systemAudioWarning}</p>}
-        {previewUrl && <section><video src={previewUrl} controls className="recorded" /><p>Size: {(recorder.blob!.size/1024/1024).toFixed(2)} MB</p><a href={previewUrl} download="recording.webm">Download WebM</a></section>}
+        {previewUrl && <section className="recorded-section"><video src={previewUrl} controls className="recorded" /><p style={{color: 'var(--text-muted)'}}>Size: {(recorder.blob!.size/1024/1024).toFixed(2)} MB</p><a href={previewUrl} download="recording.webm" className="download-btn">Download WebM</a></section>}
       </main>
     </div>
   </div>;
